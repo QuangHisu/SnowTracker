@@ -1,0 +1,11 @@
+{
+  "start": {
+    "latitude": 45.4919,
+    "longitude": -73.5812
+  },
+  "destination": {
+    "latitude": 45.5048,
+    "longitude": -73.6138
+  },
+  "destination_name": "Université de Montréal"
+}
