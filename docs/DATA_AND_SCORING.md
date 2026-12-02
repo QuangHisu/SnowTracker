@@ -70,7 +70,7 @@ Route snow means and exposure scores are weighted by sampled distance. An exposu
 
 ## Integrated ZIP ice-condition scoring
 
-The standalone logic in `app/data_logic/` validates and parses every enriched route through `app/data_logic_adapter.py`. Its `ice_condition_score` averages the known, positive-length segment scores: Low=100, Medium=50, High=0. The adapter maps the server's Moderate to Medium and Unknown to missing. This arithmetic mean is distinct from the distance-weighted exposure score; higher ice-condition scores are preferable.
+The standalone logic in `app/domain/data_logic/` validates and parses every enriched route through `app/domain/ice_scoring.py`. Its `ice_condition_score` averages the known, positive-length segment scores: Low=100, Medium=50, High=0. The adapter maps the server's Moderate to Medium and Unknown to missing. This arithmetic mean is distinct from the distance-weighted exposure score; higher ice-condition scores are preferable.
 
 `ice_condition_rank` orders scored routes by highest ice-condition score, then shortest duration. Unknown scores have no rank. `ice_data_coverage` reports the fraction of sampled distance with known ice risk. Partial scores can be displayed, but a recommendation requires at least two routes, a non-null exposure score for every candidate, and at least 90% known ice coverage for every candidate. The first route in the ZIP's ranking then receives `recommended=true`.
 

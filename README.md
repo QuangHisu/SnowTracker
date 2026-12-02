@@ -1,4 +1,10 @@
-# SnowTracker with GitHub snow-removal data
+# SnowTracker
+
+A FastAPI server organized as a modular monolith with ports and adapters.
+See [Architecture](docs/ARCHITECTURE.md) for the design rationale and
+[Class diagrams](docs/CLASS_DIAGRAM.md) for the server relationships.
+
+## Snow-removal source
 
 This version reads snow-removal records from
 [ludodefgh/planif-neige-public-api](https://github.com/ludodefgh/planif-neige-public-api).
@@ -10,7 +16,7 @@ records and its generated_at is May 7, 2026. The repository workflow has its
 schedule commented out. Live removal statuses therefore remain unknown until
 the publisher provides fresh records. This server cannot restart their workflow.
 
-# SnowTracker FastAPI server
+## FastAPI server
 
 Python backend for the four Snow Route prototype screens. Receives a start and destination, asks Google for driving alternatives, joins route geometry to Montréal street-side IDs, attaches GitHub-published Planif-Neige loading status and MSC GeoMet daily snow observations, and returns independent route objects. No database is required.
 
@@ -57,7 +63,7 @@ Both fields also accept coordinates, which are preferable after the user chooses
 }
 ```
 
-`origin` is accepted as an alternative to `start`; do not send both. In demo mode, address lookup uses the fixture places in `app/demo.py`. In live mode, it uses Google's Geocoding API. Ambiguous or unmatched addresses return 422: call `/api/v1/places?q=...`, let the user select a result, and send its `coordinate`.
+`origin` is accepted as an alternative to `start`; do not send both. In demo mode, address lookup uses the fixture places in `app/infrastructure/demo.py`. In live mode, it uses Google's Geocoding API. Ambiguous or unmatched addresses return 422: call `/api/v1/places?q=...`, let the user select a result, and send its `coordinate`.
 
 ## Response structure
 
@@ -85,7 +91,7 @@ See [API.md](docs/API.md) for all endpoint details and the prototype-to-JSON map
 4. Prepare the municipal geometry (no API token needed):
 
    ```powershell
-   .\.venv\Scripts\python.exe -m app.prepare_data
+   .\.venv\Scripts\python.exe -m app.cli.prepare_data
    ```
 
    This downloads **seasonal Géobase double** geometry into `data/geobase.json`. It preserves `COTE_RUE_ID`, `ID_TRC`, street name/type and geometry. The public geometry file is static reference data, not a user database. Planif-Neige uses a seasonal snapshot: confirm the published winter matches the published feed's street-side IDs. During the original geometry review the catalog's GeoJSON was labelled **2025–2026**; a 2026–2027 snapshot was not verified. If discovery fails or the city publishes multiple winters, set `GEOBASE_URL` to the correct official seasonal WGS84 GeoJSON URL and rerun. Missing geometry produces unknown street/loading fields rather than guessed matches.
@@ -138,20 +144,21 @@ Keep Google credentials on the server. For a real iPhone on the same Wi-Fi, laun
 
 | File | Responsibility |
 |---|---|
-| `app/main.py` | HTTP endpoints, authentication, lifespan and error responses |
-| `app/models.py` | Shared route/segment parsing, validation and explicit JSON response types |
-| `app/service.py` | Address resolution, provider orchestration and analysis invocation |
-| `app/providers.py` | Google, GeoMet and GitHub JSON adapters; RAM caches |
-| `app/geo.py` | Polyline decoding, approximate coordinate projection and route sampling |
-| `app/data_analysis.py` | Validation, unit conversion, exposure/ice rules, street summaries and comparisons |
-| `app/demo.py` | Four clearly synthetic test routes and weather |
-| `app/prepare_data.py` | Download the city's seasonal street geometry |
+| `app/main.py`, `app/bootstrap.py` | ASGI lifespan and dependency construction |
+| `app/api/` | HTTP endpoints, authentication, dependencies and error responses |
+| `app/domain/models.py` | Shared route/segment parsing, validation and explicit JSON response types |
+| `app/application/` | Use cases, source/gateway contracts, live orchestration and geometry assembly |
+| `app/infrastructure/providers/` | Google, GeoMet and GitHub JSON adapters; RAM caches |
+| `app/domain/geometry.py` | Polyline decoding, approximate coordinate projection and route sampling |
+| `app/domain/analysis.py` | Validation, unit conversion, exposure/ice rules, street summaries and comparisons |
+| `app/infrastructure/demo.py` | Four clearly synthetic test routes and weather |
+| `app/cli/prepare_data.py` | Download the city's seasonal street geometry |
 
-## Tests
+## Integrated data logic
 
 The data logic from `SnowHeightTracker-DataLogic 2.zip` is integrated under
-`app/data_logic/`. Its standalone models and imports are namespaced to coexist
-with the server models. `app/data_logic_adapter.py` invokes its parser, condition
+`app/domain/data_logic/`. Its standalone models and imports are namespaced to coexist
+with the server models. `app/domain/ice_scoring.py` invokes its parser, condition
 validation, freshness checks, scoring and ranking on every route response.
 
 Routes now include `ice_condition_score` (0–100, higher is preferable),
@@ -174,7 +181,7 @@ the same and loading completion does not establish pavement clearance.
 Run a single live request with the credentials in `.env`:
 
 ```powershell
-.\.venv\Scripts\python.exe -m app.live_check
+.\.venv\Scripts\python.exe -m app.cli.live_check
 ```
 
 This calls `/api/v1/routes` once in process using the sample coordinate request
@@ -182,8 +189,12 @@ and real providers, saves sanitized diagnostics to `artifacts/live_check.json`
 and the frontend response body to `artifacts/frontend_response.json`, and exits.
 It does not start a persistent listener or change `.env`.
 
+## Development checks
+
 ```powershell
 .\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python.exe -m ruff check app tests
+.\.venv\Scripts\python.exe -m ruff format --check app tests
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 

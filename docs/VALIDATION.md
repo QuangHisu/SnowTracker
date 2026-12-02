@@ -1,43 +1,47 @@
-# Validation performed
+# Validation
 
-Build date: November 26, 2026. Python 3.12 with the dependencies in requirements-dev.txt.
+## Architecture refactor
 
-`python -m pytest -q`: **100 tests passed**.
+Verified locally on Python 3.12 with `requirements-dev.txt`:
 
-The checks cover the original route analysis, shared models, Google routing,
-GeoMet weather, API validation and authentication, plus:
+- `python -m pytest -q`: **189 tests passed**.
+- `python -m ruff check app tests`: passed.
+- `python -m ruff format --check app tests`: passed.
+- OpenAPI response schemas and endpoint paths match the committed frontend contract.
+- The same 189 tests pass with `.env` loading disabled, matching a clean CI environment.
 
-- GitHub JSON field parsing and all published removal codes.
-- UTC publication timestamps and Montréal city timestamps.
-- Replanning date selection and raw status-code preservation.
-- Duplicate records, malformed rows, malformed envelopes and future timestamps.
-- Full snapshot replacement, removed IDs and fresh empty snapshots.
-- Stale source timestamps even after a successful new download.
-- Failed requests, snapshot rollback, cache expiry and concurrent refresh locking.
-- The source-status endpoint without Google credentials, including authentication.
-- A complete mocked Google + GeoMet + GitHub + municipal geometry route request.
-- The same route becoming unscoreable when its GitHub snapshot expires.
-- No runtime trip/status file writes; local geometry remains unchanged.
+The suite retains all 180 pre-refactor tests and adds nine architecture,
+injection, cancellation and contract checks. Tests are grouped by domain,
+application, infrastructure, integration and architectural boundaries. An
+automatic fixture blocks real HTTPX transports so tests cannot use live API quota.
 
-Two dependency deprecation warnings were emitted (AnyIO and Starlette/httpx).
-Neither caused a test failure.
+Coverage includes validation and ZIP rules, score directions, missing-data
+handling, timestamp freshness, malformed provider payloads, station selection,
+street-side joins, source-cache expiration, request deduplication, HTTP auth,
+secret redaction, and full mocked live and demo requests. New tests ensure that
+required-provider failure and request cancellation clean up concurrent siblings,
+and that use cases can run against injected sources without concrete providers.
 
-## Actual GitHub check
+One existing Starlette/httpx deprecation warning remains. It does not fail the
+tests. HTTPX and FastAPI runtime dependencies were not upgraded in this refactor.
+The CI workflow is configured to run the same checks; no CI execution is claimed
+until the workflow is pushed and run.
 
-The adapter made a real HTTPS GET request to the configured raw GitHub feed.
-The response contained generated_at=2026-05-07T13:19:05.718805 and zero records.
-The adapter returned fresh=false and warnings for stale/empty data, as intended.
-The repository's README, publisher script, metadata and workflow were also inspected.
-The scheduled trigger is commented out; workflow_dispatch remains available to
-repository maintainers. No repository content or workflow was modified.
+## Previously verified live deployment
 
-## Limits
+Before this architecture refactor, commit `6975985` was pushed to `origin/main`.
+The Render server at https://snowtracker-j3jq.onrender.com returned HTTP 200 in
+live mode for the sample coordinate request, with three routes. Its OpenAPI
+schema included the integrated ice-condition score/ranking fields.
 
-No Google API key was supplied, so authenticated live Google routing was not
-verified. Fresh nonempty GitHub feeds were tested with mocked HTTP responses;
-the actual source currently contains no records. A current seasonal geometry
-snapshot was not downloaded or bundled. Follow README.md to configure Google,
-prepare matching street geometry and enable live mode.
+The captured response remains in local `artifacts/render_frontend_response.json`
+and request metadata in `artifacts/render_check.json`. These generated files are
+ignored by Git. The local live diagnostic similarly returned HTTP 200.
 
-This server is ready to consume future valid snapshots when requests trigger a
-refresh. Its readiness does not imply the upstream publisher is updating data.
+Those responses contained null snow/ice scores and no recommendation because
+there was no recent usable nearby weather observation, the GitHub removal
+snapshot was stale/empty, and local street geometry was missing. A successful
+routing response does not establish that winter-condition data is available.
+
+The refactored code was validated offline; the earlier hosted result is evidence
+for the previous deployment, not a claim that Render already runs this refactor.
