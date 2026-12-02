@@ -32,7 +32,11 @@ All routes return JSON. Use `http://127.0.0.1:8000/docs` to see the full validat
 | Update label | `oldest_weather_observation_at`, `oldest_removal_update_at` | Oldest available source records; inspect coverage and nulls too |
 | Source attribution | `sources` | Keep visible in UI |
 | Compare last pick | `comparisons[]` selected by baseline and candidate route IDs | Candidate minus baseline; negative time means faster |
-| Suggested route | `routes[].recommended` | Lowest experimental score when all alternatives have adequate coverage |
+| Suggested route | `routes[].recommended` | Highest ice-condition score, then shortest duration, when all alternatives have adequate coverage |
+| Ice-condition score | `routes[].ice_condition_score` | ZIP logic's mean of known segment ice scores; 0–100, higher is preferable; null when unknown |
+| Ice-condition ranking | `routes[].ice_condition_rank` | 1 is best; unscored routes have null rank |
+| Ice-data coverage | `routes[].ice_data_coverage` | Fraction of sampled distance with known ice risk |
+| Recent loading update | `routes[].segments[].removal_data_recent` | Timestamp is within the previous 24 hours; does not establish lane clearance |
 | Home / Work, last pick | Frontend memory | No server persistence or account API |
 
 ## Route ownership and references

@@ -149,6 +149,39 @@ Keep Google credentials on the server. For a real iPhone on the same Wi-Fi, laun
 
 ## Tests
 
+The data logic from `SnowHeightTracker-DataLogic 2.zip` is integrated under
+`app/data_logic/`. Its standalone models and imports are namespaced to coexist
+with the server models. `app/data_logic_adapter.py` invokes its parser, condition
+validation, freshness checks, scoring and ranking on every route response.
+
+Routes now include `ice_condition_score` (0–100, higher is preferable),
+`ice_condition_rank` (1 is best, ties use shorter travel time), and
+`ice_data_coverage` (fraction of segment distance with known ice risk).
+The ZIP averages known segment scores: Low=100, Medium=50, High=0.
+The adapter translates the server's Moderate to Medium and Unknown to missing.
+Zero-length segments do not contribute to this score. Partial scores remain
+visible; recommendations require at least two routes, at least 90% known ice
+coverage on every route, and sufficient existing exposure data on every route.
+Recommendations then use the ZIP's ranking. Existing `snow_score` and pairwise
+exposure comparisons retain their original meaning: lower exposure is preferable.
+These are separate experimental metrics, not road safety guarantees.
+
+Segments include `removal_data_recent`, using the ZIP's 24-hour timestamp check.
+This flag does not override the provider's stricter snapshot freshness checks.
+Loading labels are translated internally for the ZIP; public status names remain
+the same and loading completion does not establish pavement clearance.
+
+Run a single live request with the credentials in `.env`:
+
+```powershell
+.\.venv\Scripts\python.exe -m app.live_check
+```
+
+This calls `/api/v1/routes` once in process using the sample coordinate request
+and real providers, saves sanitized diagnostics to `artifacts/live_check.json`
+and the frontend response body to `artifacts/frontend_response.json`, and exits.
+It does not start a persistent listener or change `.env`.
+
 ```powershell
 .\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
 .\.venv\Scripts\python.exe -m pytest -q

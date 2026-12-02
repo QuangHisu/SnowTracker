@@ -90,6 +90,7 @@ class Segment(BaseModel):
     removal_status: Removal
     removal_updated_at: Timestamp | None = None
     planned_at: Timestamp | None = None
+    removal_data_recent: bool = False
     station: str | None = None
     station_distance_km: float | None = None
     weather_observed_at: Timestamp | None = None
@@ -144,6 +145,9 @@ class Route(BaseModel):
     data_coverage: float
     condition: str
     recommended: bool = False
+    ice_condition_score: float | None = None
+    ice_condition_rank: int | None = None
+    ice_data_coverage: float = 0
     distance_km: float = 0
     duration_minutes: int = 0
     next_planned_removal_at: Timestamp | None = None

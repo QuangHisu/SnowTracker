@@ -7,6 +7,7 @@ from .models import (Route, Segment, WeatherObservation, Street, Comparison,
                      Removal, positive_number, nonnegative_number)
 from .providers import ProviderError
 from . import demo
+from .data_logic_adapter import apply_data_logic
 
 REMOVAL_LABELS = {'done':'Loading done', 'snowy':'Not loaded', 'planned':'Loading planned', 'rescheduled':'Rescheduled', 'pending':'Pending', 'in_progress':'Loading underway', 'clear_between':'Between loadings', 'unknown':'Unknown'}
 FACTORS = {'done':0.35, 'clear_between':0.45, 'in_progress':0.8, 'snowy':1, 'planned':1, 'rescheduled':1, 'pending':1}
@@ -138,6 +139,7 @@ def validate_segment_distance(distance_m):
 
 def analyze_route(raw, segments, index, steps):
     route = summarize(raw, segments, index)
+    apply_data_logic(route)
     route.steps = steps
     route.streets = build_streets(segments, route.id)
     route.next_planned_removal_at = min((s.planned_at for s in segments if s.planned_at and s.planned_at > demo.now()), default=None)

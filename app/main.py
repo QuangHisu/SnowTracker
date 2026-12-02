@@ -40,7 +40,7 @@ def create_app(settings:Settings|None=None):
         return {'status':'ok','mode':s.app_mode,'version':'1.0.0'}
     @app.get('/api/v1/config',dependencies=[Depends(authorize)])
     def config():
-        return {'mode':s.app_mode,'requires_google_map':s.app_mode=='live','service_area':'Montréal island (simplified service polygon)','score_description':'0–100 educational exposure index; lower is preferable. Unknown data is not scored.'}
+        return {'mode':s.app_mode,'requires_google_map':s.app_mode=='live','service_area':'Montréal island (simplified service polygon)','score_description':'snow_score: 0–100 exposure index, lower is preferable. ice_condition_score: 0–100 mean ice-condition score, higher is preferable. Unknown data is not scored; recommendations require adequate coverage.'}
     @app.get('/api/v1/places',response_model=list[Place],dependencies=[Depends(authorize)])
     async def places(q:Annotated[str,Query(min_length=2,max_length=300)]):
         if len(q.strip()) < 2: raise HTTPException(422, 'Enter at least two non-space characters.')

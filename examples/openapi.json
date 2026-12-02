@@ -540,6 +540,33 @@
             "title": "Recommended",
             "default": false
           },
+          "ice_condition_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ice Condition Score"
+          },
+          "ice_condition_rank": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ice Condition Rank"
+          },
+          "ice_data_coverage": {
+            "type": "number",
+            "title": "Ice Data Coverage",
+            "default": 0
+          },
           "distance_km": {
             "type": "number",
             "title": "Distance Km",
@@ -911,6 +938,11 @@
               }
             ],
             "title": "Planned At"
+          },
+          "removal_data_recent": {
+            "type": "boolean",
+            "title": "Removal Data Recent",
+            "default": false
           },
           "station": {
             "anyOf": [

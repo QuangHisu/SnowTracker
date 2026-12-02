@@ -9,6 +9,7 @@ from .models import (Coordinate, Segment, RoutesResponse, WeatherResponse, Route
                      StreetSide)
 from .providers import GoogleProvider, WeatherProvider, RemovalProvider, ProviderError
 from .data_analysis import ice_risk, exposure, analyze_route, compare, validate_route
+from .data_logic_adapter import rank_routes
 from pydantic import ValidationError
 
 
@@ -150,9 +151,7 @@ class RouteService:
                 steps.append(step)
             route = analyze_route(row, segments, i, steps)
             routes.append(route)
-        if len(routes) > 1 and all(r.snow_score is not None for r in routes):
-            min(routes, key=lambda r: (r.snow_score, r.duration_seconds)).recommended = True
-        else:
+        if not rank_routes(routes):
             warnings.append('No comparative recommendation: fewer than two routes or insufficient evidence.')
         return RoutesResponse(
             request_id=str(uuid4()), mode=self.s.app_mode, generated_at=demo.now(), origin=origin,
