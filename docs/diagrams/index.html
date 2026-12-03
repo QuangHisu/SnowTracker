@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SnowTracker class diagrams</title>
+  <style>
+    :root { color-scheme: light; font-family: "Segoe UI", Arial, sans-serif; color: #122438; background: #f4f7fb; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 28px; }
+    main { max-width: 1800px; margin: auto; }
+    h1 { font-size: 28px; letter-spacing: -.5px; margin: 4px 0 8px; }
+    p { line-height: 1.55; margin: 8px 0; }
+    .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 2px; color: #436785; }
+    .muted { color: #536b80; }
+    .toolbar, .tabs, .links, .legend { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .tabs { margin-top: 24px; }
+    button, a { font: inherit; }
+    button { border: 1px solid #b9cbdc; color: #163854; border-radius: 6px; padding: 10px 14px; background: #fff; cursor: pointer; }
+    button[aria-selected="true"] { background: #173e60; color: white; border-color: #173e60; }
+    button:hover { border-color: #173e60; }
+    button:focus-visible, a:focus-visible { outline: 3px solid #3284ce; outline-offset: 3px; }
+    .toolbar { margin: 14px 0; }
+    .toolbar output { min-width: 54px; text-align: center; font-variant-numeric: tabular-nums; }
+    .links { margin-left: auto; }
+    a { color: #175b97; text-underline-offset: 3px; }
+    .stage { height: 70vh; min-height: 420px; overflow: auto; border: 1px solid #ccd9e5; border-radius: 8px; background: #fff; padding: 24px; cursor: grab; }
+    .stage.dragging { cursor: grabbing; }
+    .stage img { display: block; max-width: none; margin: auto; user-select: none; }
+    .legend { gap: 22px; margin: 16px 0 6px; font-size: 14px; }
+    code { font-family: Consolas, monospace; font-size: .95em; }
+    [hidden] { display: none !important; }
+    @media (max-width: 650px) { body { padding: 16px; } h1 { font-size: 24px; } .links { margin-left: 0; width: 100%; } .stage { min-height: 340px; height: 65vh; } }
+    @media print { body { padding: 0; } .toolbar, .tabs { display: none; } .stage { height: auto; overflow: visible; border: 0; padding: 0; } .stage img { width: 100% !important; height: auto !important; } }
+  </style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">SNOWTRACKER / SERVER DESIGN</div>
+  <h1>Class diagrams</h1>
+  <p class="muted">Classes, dependencies, model fields and complete method signatures from <a href="../CLASS_DIAGRAM.md">CLASS_DIAGRAM.md</a>.</p>
+  <div class="tabs" role="tablist" aria-label="Diagram">
+    <button id="application-tab" role="tab" aria-controls="diagram-panel" aria-selected="true" data-index="0">Application &amp; providers</button>
+    <button id="domain-tab" role="tab" aria-controls="diagram-panel" aria-selected="false" data-index="1" tabindex="-1">Frontend &amp; domain models</button>
+  </div>
+  <div class="toolbar" aria-label="Diagram controls">
+    <button id="fit" type="button">Fit diagram</button>
+    <button id="actual" type="button">100% / Read details</button>
+    <button id="out" type="button" aria-label="Zoom out">&minus;</button>
+    <output id="zoom" aria-live="polite">100%</output>
+    <button id="in" type="button" aria-label="Zoom in">+</button>
+    <div class="links">
+      <a id="svg-link" href="application-providers.svg" target="_blank" rel="noopener">Open SVG</a>
+      <a id="download-link" href="application-providers.svg" download>Download SVG</a>
+    </div>
+  </div>
+  <section id="diagram-panel" role="tabpanel" aria-labelledby="application-tab">
+    <div id="stage" class="stage" tabindex="0" aria-label="Scrollable class diagram. Use zoom buttons or drag to pan.">
+      <img id="diagram" src="application-providers.svg" alt="Application and provider class diagram, including source interfaces, gateway implementations and typed method parameters." draggable="false">
+    </div>
+  </section>
+  <div class="legend">
+    <span><strong>Solid arrow</strong> — dependency</span>
+    <span><strong>Dashed triangle</strong> — interface implementation</span>
+    <span><strong>Filled diamond</strong> — composition</span>
+  </div>
+  <p class="muted">Choose <strong>100% / Read details</strong> to inspect signatures; drag or scroll to navigate. SVG exports remain sharp when enlarged.</p>
+  <p class="muted"><code>Optional&lt;T&gt;</code> means nullable; <code>list&lt;T&gt;</code> means a collection. <code>self</code> is omitted. Async methods show their awaited return type. Diagram aliases and validation rules are explained in the source document.</p>
+</main>
+<script>
+  const diagrams = [
+    { file: 'application-providers.svg', tab: 'application-tab', alt: 'Application and provider class diagram with constructors, parameters and return types.', width: 5535.515625, height: 1708.0 },
+    { file: 'domain-models.svg', tab: 'domain-tab', alt: 'Frontend and domain model class diagram with all typed fields, relationships and multiplicities.', width: 3500.921875, height: 1457.683349609375 }
+  ];
+  const stage = document.getElementById('stage');
+  const img = document.getElementById('diagram');
+  const zoom = document.getElementById('zoom');
+  let active = 0, scale = 1;
+  function setScale(next, center = true) {
+    const ratio = Math.max(.02, Math.min(2, next)) / scale;
+    const x = (stage.scrollLeft + stage.clientWidth / 2) * ratio;
+    const y = (stage.scrollTop + stage.clientHeight / 2) * ratio;
+    scale = Math.max(.02, Math.min(2, next));
+    img.style.width = diagrams[active].width * scale + 'px';
+    img.style.height = diagrams[active].height * scale + 'px';
+    zoom.value = Math.round(scale * 100) + '%';
+    if (center) { stage.scrollLeft = x - stage.clientWidth / 2; stage.scrollTop = y - stage.clientHeight / 2; }
+  }
+  function fit() {
+    const d = diagrams[active];
+    if (!d.width || !d.height) return;
+    setScale(Math.min((stage.clientWidth - 48) / d.width, (stage.clientHeight - 48) / d.height, 1), false);
+    stage.scrollTop = stage.scrollLeft = 0;
+  }
+  function select(index) {
+    active = index;
+    for (const tab of document.querySelectorAll('[role="tab"]')) {
+      const selected = Number(tab.dataset.index) === index;
+      tab.setAttribute('aria-selected', String(selected));
+      tab.tabIndex = selected ? 0 : -1;
+    }
+    document.getElementById('diagram-panel').setAttribute('aria-labelledby', diagrams[index].tab);
+    document.getElementById('svg-link').href = diagrams[index].file;
+    document.getElementById('download-link').href = diagrams[index].file;
+    img.alt = diagrams[index].alt;
+    img.src = diagrams[index].file;
+    fit();
+  }
+  img.addEventListener('load', fit);
+  document.querySelectorAll('[role="tab"]').forEach(tab => {
+    tab.addEventListener('click', () => select(Number(tab.dataset.index)));
+    tab.addEventListener('keydown', event => {
+      if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) {
+        event.preventDefault();
+        const next = event.key === 'Home' ? 0 : event.key === 'End' ? 1 : 1 - active;
+        select(next); document.getElementById(diagrams[next].tab).focus();
+      }
+    });
+  });
+  document.getElementById('fit').onclick = fit;
+  document.getElementById('actual').onclick = () => setScale(1);
+  document.getElementById('in').onclick = () => setScale(scale * 1.25);
+  document.getElementById('out').onclick = () => setScale(scale / 1.25);
+  let drag = null;
+  stage.addEventListener('pointerdown', event => {
+    if (event.pointerType !== 'mouse' || event.button !== 0) return;
+    drag = { x: event.clientX, y: event.clientY, left: stage.scrollLeft, top: stage.scrollTop };
+    stage.setPointerCapture(event.pointerId); stage.classList.add('dragging');
+  });
+  stage.addEventListener('pointermove', event => {
+    if (drag) { stage.scrollLeft = drag.left - event.clientX + drag.x; stage.scrollTop = drag.top - event.clientY + drag.y; }
+  });
+  function stopDrag() { drag = null; stage.classList.remove('dragging'); }
+  stage.addEventListener('pointerup', stopDrag);
+  stage.addEventListener('pointercancel', stopDrag);
+  stage.addEventListener('lostpointercapture', stopDrag);
+  window.addEventListener('resize', fit);
+  fit();
+</script>
+</body>
+</html>

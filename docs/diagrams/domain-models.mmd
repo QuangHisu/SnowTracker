@@ -1,0 +1,162 @@
+classDiagram
+    direction LR
+    class RouteRequest {
+        +CoordinateOrAddress origin
+        +CoordinateOrAddress destination
+        +str destination_name
+    }
+    class RoutesResponse {
+        +str request_id
+        +AppMode mode
+        +Timestamp generated_at
+        +Coordinate origin
+        +Coordinate destination
+        +str destination_name
+        +int requested_route_count
+        +int returned_route_count
+        +list~Route~ routes
+        +list~Comparison~ comparisons
+        +WeatherResponse home_weather
+        +list~str~ warnings
+        +list~str~ sources
+    }
+    class Route {
+        +Identifier id
+        +str label
+        +str summary
+        +PositiveInteger distance_m
+        +PositiveInteger duration_seconds
+        +list~Coordinate~ coordinates
+        +list~Segment~ segments
+        +list~RouteStep~ steps
+        +list~Street~ streets
+        +Optional~float~ snow_score
+        +Optional~float~ mean_station_snow_depth_cm
+        +Optional~float~ mean_recent_snowfall_cm
+        +Optional~float~ snow_on_road_cm
+        +str ice_risk
+        +str ice_risk_method
+        +str removal_summary
+        +float data_coverage
+        +str condition
+        +bool recommended
+        +Optional~float~ ice_condition_score
+        +Optional~int~ ice_condition_rank
+        +float ice_data_coverage
+        +float distance_km
+        +int duration_minutes
+        +Optional~Timestamp~ next_planned_removal_at
+        +Optional~Timestamp~ oldest_weather_observation_at
+        +Optional~Timestamp~ oldest_removal_update_at
+        +FloatMap condition_distance_m
+    }
+    class Segment {
+        +Identifier id
+        +Optional~str~ step_id
+        +Optional~str~ street_name
+        +Optional~str~ road_segment_id
+        +list~StreetSide~ street_sides
+        +Optional~float~ match_distance_m
+        +list~Coordinate~ coordinates
+        +Distance distance_m
+        +Removal removal_status
+        +Optional~Timestamp~ removal_updated_at
+        +Optional~Timestamp~ planned_at
+        +bool removal_data_recent
+        +Optional~str~ station
+        +Optional~float~ station_distance_km
+        +Optional~Timestamp~ weather_observed_at
+        +Optional~float~ station_snow_depth_cm
+        +Optional~float~ recent_snowfall_cm
+        +Optional~float~ snow_on_road_cm
+        +Optional~float~ exposure_index
+        +IceRisk ice_risk
+        +str display_condition
+        +str color
+    }
+    class RouteStep {
+        +Identifier id
+        +str instruction
+        +Optional~str~ maneuver
+        +Distance distance_m
+        +Distance static_duration_seconds
+        +list~Coordinate~ coordinates
+        +list~str~ street_names
+        +list~str~ segment_ids
+    }
+    class Street {
+        +Identifier id
+        +Optional~str~ name
+        +Optional~str~ road_segment_id
+        +list~str~ cote_rue_ids
+        +list~str~ segment_ids
+        +Distance distance_m
+        +str removal_status
+        +Optional~float~ mean_station_snow_depth_cm
+    }
+    class StreetSide {
+        +Identifier cote_rue_id
+        +Optional~StrictInt~ raw_status_code
+        +Removal status
+        +Optional~Timestamp~ updated_at
+        +Optional~Timestamp~ planned_start
+        +Optional~Timestamp~ planned_end
+    }
+    class Comparison {
+        +str baseline_route_id
+        +str candidate_route_id
+        +int duration_difference_seconds
+        +int distance_difference_m
+        +Optional~float~ station_snow_depth_difference_cm
+        +Optional~float~ exposure_difference
+        +str assessment
+    }
+    class WeatherResponse {
+        +str mode
+        +Optional~WeatherObservation~ observation
+        +Optional~str~ warning
+        +Optional~float~ current_temperature_c
+        +Optional~str~ current_condition
+        +Optional~float~ snowfall_since_6am_cm
+    }
+    class WeatherObservation {
+        +str station
+        +Coordinate coordinate
+        +Timestamp observed_at
+        +Optional~float~ snow_depth_cm
+        +Optional~float~ snowfall_cm
+        +Optional~float~ mean_temp_c
+        +Optional~float~ min_temp_c
+        +Optional~float~ max_temp_c
+        +Optional~float~ rain_mm
+        +str source
+        +str temporal_resolution
+    }
+    class Coordinate {
+        +float latitude
+        +float longitude
+    }
+    class Place {
+        +Identifier id
+        +str name
+        +str address
+        +Coordinate coordinate
+    }
+
+    RouteRequest --> Coordinate : coordinate or address input
+    RoutesResponse "1" *-- "0..4" Route
+    RoutesResponse "1" *-- "0..12" Comparison
+    RoutesResponse "1" *-- "1" WeatherResponse
+    RoutesResponse --> Coordinate : origin and destination
+    Route "1" *-- "0..*" Segment
+    Route "1" *-- "0..*" RouteStep
+    Route "1" *-- "0..*" Street
+    Route --> Coordinate : geometry
+    Segment "1" *-- "0..*" StreetSide
+    Segment --> Coordinate : sampled geometry
+    RouteStep --> Segment : segment IDs
+    Street --> Segment : segment IDs
+    Comparison --> Route : route IDs
+    WeatherResponse "1" *-- "0..1" WeatherObservation
+    WeatherObservation --> Coordinate
+    Place --> Coordinate

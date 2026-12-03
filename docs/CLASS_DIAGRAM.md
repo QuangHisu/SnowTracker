@@ -1,5 +1,10 @@
 # SnowTracker class diagrams
 
+Rendered views: [Open the zoomable viewer](diagrams/index.html),
+[application/provider SVG](diagrams/application-providers.svg), and
+[frontend/domain SVG](diagrams/domain-models.svg).
+PNG copies are available in the same `diagrams/` folder.
+
 These Mermaid diagrams describe the implemented classes. `<<interface>>` means
 a Python `Protocol`: implementations satisfy it structurally without inheriting
 from it. `..|>` means implements; `-->` means depends on; `*--` means contains.

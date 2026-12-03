@@ -1,0 +1,137 @@
+classDiagram
+    direction TB
+
+    class FastAPI {
+        +State state
+        +OverrideMap dependency_overrides
+    }
+    class Settings {
+        +AppMode app_mode
+        +float request_timeout_seconds
+        +Path geobase_path
+    }
+    class RouteService {
+        +RouteSource source
+        +RouteAssembler assembler
+        +__init__(source: RouteSource)
+        +places(query: str) list~Place~
+        +resolve(value: CoordinateOrAddress) Coordinate
+        +routes(request: RouteRequest) RoutesResponse
+        +local_weather(coordinate: Coordinate) WeatherResponse
+        +removal_source() JsonObject
+    }
+    class RouteAssembler {
+        +RouteSource source
+        +__init__(source: RouteSource)
+        +assemble(row: JsonObject, i: int, observations: list~WeatherObservation~) Route
+    }
+    class RouteSource {
+        <<interface>>
+        +AppMode mode
+        +list~str~ sources
+        +places(query: str) list~Place~
+        +fetch_routes(request: RouteRequest) RouteBatch
+        +segment_conditions(coordinate: Coordinate, point: Point, route_index: int, observations: list~WeatherObservation~) SegmentConditions
+        +home_weather(coordinate: Coordinate, observations: list~WeatherObservation~) WeatherResponse
+        +local_weather(coordinate: Coordinate) WeatherResponse
+        +removal_source() JsonObject
+    }
+    class LiveRouteSource {
+        +RoutingGateway routing
+        +WeatherGateway weather
+        +RemovalGateway removal
+        +__init__(routing: RoutingGateway, weather: WeatherGateway, removal: RemovalGateway)
+        +places(query: str) list~Place~
+        +safe_observations() WeatherResult
+        +fetch_routes(request: RouteRequest) RouteBatch
+        +home_weather(coordinate: Coordinate, observations: list~WeatherObservation~, warning: Optional~str~ = None) WeatherResponse
+        +local_weather(coordinate: Coordinate) WeatherResponse
+        +removal_source() JsonObject
+        +segment_conditions(coordinate: Coordinate, point: Point, route_index: int, observations: list~WeatherObservation~) SegmentConditions
+    }
+    class DemoRouteSource {
+        +AppMode mode = demo
+        +list~str~ sources
+        +places(query: str) list~Place~
+        +fetch_routes(request: RouteRequest) RouteBatch
+        +home_weather(coordinate: Coordinate, observations: list~WeatherObservation~) WeatherResponse
+        +local_weather(coordinate: Coordinate) WeatherResponse
+        +removal_source() JsonObject
+        +segment_conditions(coordinate: Coordinate, point: Point, route_index: int, observations: list~WeatherObservation~) SegmentConditions
+    }
+    class RoutingGateway {
+        <<interface>>
+        +places(query: str) list~Place~
+        +routes(request: RouteRequest) list~JsonObject~
+    }
+    class WeatherGateway {
+        <<interface>>
+        +observations() list~WeatherObservation~
+    }
+    class RemovalGateway {
+        <<interface>>
+        +bool has_geometry
+        +Optional~str~ geometry_warning
+        +refresh() Optional~str~
+        +details(point: Point) JsonObject
+        +source_status() JsonObject
+    }
+    class GoogleProvider {
+        +__init__(settings: Settings, client: AsyncClient)
+        +places(query: str) list~Place~
+        +routes(req: RouteRequest) list~JsonObject~
+    }
+    class WeatherProvider {
+        +list~WeatherObservation~ cached
+        +Optional~float~ cached_at
+        +__init__(s: Settings, client: AsyncClient)
+        +observations() list~WeatherObservation~
+    }
+    class RemovalProvider {
+        +JsonObject state
+        +Optional~STRtree~ tree
+        +bool has_geometry
+        +Optional~str~ geometry_warning
+        +bool fresh
+        +__init__(s: Settings, client: AsyncClient)
+        +refresh() Optional~str~
+        +warning() Optional~str~
+        +details(point: Point) JsonObject
+        +source_status() JsonObject
+        +match(point: Point) RemovalMatch
+    }
+    class AsyncClient
+    class RouteBatch {
+        +list~JsonObject~ routes
+        +list~WeatherObservation~ observations
+        +list~str~ warnings
+        +__init__(routes: list~JsonObject~, observations: list~WeatherObservation~ = new list, warnings: list~str~ = new list)
+    }
+    class SegmentConditions {
+        +Optional~WeatherObservation~ weather
+        +JsonObject removal
+        +__init__(weather: Optional~WeatherObservation~, removal: JsonObject)
+    }
+
+    FastAPI --> RouteService : HTTP dependencies
+    FastAPI --> Settings : configuration
+    FastAPI *-- AsyncClient : lifespan
+    RouteService *-- RouteAssembler
+    RouteService --> RouteSource
+    RouteAssembler --> RouteSource
+    RouteService ..> RouteBatch
+    RouteAssembler ..> SegmentConditions
+    LiveRouteSource ..|> RouteSource
+    DemoRouteSource ..|> RouteSource
+    LiveRouteSource --> RoutingGateway
+    LiveRouteSource --> WeatherGateway
+    LiveRouteSource --> RemovalGateway
+    GoogleProvider ..|> RoutingGateway
+    WeatherProvider ..|> WeatherGateway
+    RemovalProvider ..|> RemovalGateway
+    GoogleProvider --> AsyncClient
+    WeatherProvider --> AsyncClient
+    RemovalProvider --> AsyncClient
+    GoogleProvider --> Settings
+    WeatherProvider --> Settings
+    RemovalProvider --> Settings
