@@ -211,6 +211,5 @@ It does not start a persistent listener or change `.env`.
 
 Automated tests exercise real application logic with fixture provider responses. See [VALIDATION.md](docs/VALIDATION.md) for exactly what was checked, including live-service limitations. Official references and attribution are in [SOURCES.md](docs/SOURCES.md).
 
-```
-Collaboration with kellyMape: https://github.com/kellyMape/SnowHeightTracker-DataLogic
-```
+
+Collaboration with kellyMape: [Data Logic](https://github.com/kellyMape/SnowHeightTracker-DataLogic)
