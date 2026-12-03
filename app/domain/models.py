@@ -11,6 +11,7 @@ from pydantic import (
     Field,
     StrictInt,
     StringConstraints,
+    computed_field,
 )
 
 
@@ -119,6 +120,22 @@ class Segment(BaseModel):
     display_condition: str = "Unknown"
     color: str = "#808080"
 
+    @computed_field
+    @property
+    def snow_accumulation_cm(self) -> float:
+        """Nearby snow depth for display; missing measurements default to zero."""
+        return self.station_snow_depth_cm if self.station_snow_depth_cm is not None else 0.0
+
+    @computed_field
+    @property
+    def snow_accumulation_defaulted(self) -> bool:
+        return self.station_snow_depth_cm is None
+
+    @computed_field
+    @property
+    def snow_condition(self) -> Literal["No snow", "Snow reported"]:
+        return "Snow reported" if self.snow_accumulation_cm > 0 else "No snow"
+
 
 class RouteStep(BaseModel):
     id: Identifier
@@ -172,6 +189,24 @@ class Route(BaseModel):
     oldest_removal_update_at: Timestamp | None = None
     condition_distance_m: dict[str, float] = Field(default_factory=dict)
 
+    @computed_field
+    @property
+    def snow_accumulation_cm(self) -> float:
+        """Mean nearby snow depth for display; missing measurements default to zero."""
+        return (
+            self.mean_station_snow_depth_cm if self.mean_station_snow_depth_cm is not None else 0.0
+        )
+
+    @computed_field
+    @property
+    def snow_accumulation_defaulted(self) -> bool:
+        return self.mean_station_snow_depth_cm is None
+
+    @computed_field
+    @property
+    def snow_condition(self) -> Literal["No snow", "Snow reported"]:
+        return "Snow reported" if self.snow_accumulation_cm > 0 else "No snow"
+
 
 class Comparison(BaseModel):
     baseline_route_id: str
@@ -190,6 +225,25 @@ class WeatherResponse(BaseModel):
     current_temperature_c: float | None = None
     current_condition: str | None = None
     snowfall_since_6am_cm: float | None = None
+    ice_risk: Literal["Low", "Moderate", "High", "Unknown"] = "Unknown"
+
+    @computed_field
+    @property
+    def snow_accumulation_cm(self) -> float:
+        """Nearby snow depth for display; missing measurements default to zero."""
+        if self.observation is None or self.observation.snow_depth_cm is None:
+            return 0.0
+        return self.observation.snow_depth_cm
+
+    @computed_field
+    @property
+    def snow_accumulation_defaulted(self) -> bool:
+        return self.observation is None or self.observation.snow_depth_cm is None
+
+    @computed_field
+    @property
+    def snow_condition(self) -> Literal["No snow", "Snow reported"]:
+        return "Snow reported" if self.snow_accumulation_cm > 0 else "No snow"
 
 
 class RoutesResponse(BaseModel):

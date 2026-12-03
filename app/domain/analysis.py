@@ -50,6 +50,11 @@ def ice_risk(w: WeatherObservation | None):
         return "High"
     if w.min_temp_c <= 0 and (w.snow_depth_cm or w.snowfall_cm or 0) > 0:
         return "Moderate"
+    if w.min_temp_c <= 0 and any(
+        value is None for value in (w.rain_mm, w.snow_depth_cm, w.snowfall_cm)
+    ):
+        # A UI default of zero snow is not evidence of dry, ice-free conditions.
+        return "Unknown"
     return "Low"
 
 

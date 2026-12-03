@@ -101,6 +101,10 @@ async def run():
                     "ice_data_coverage",
                     "snow_score",
                     "recommended",
+                    "ice_risk",
+                    "snow_accumulation_cm",
+                    "snow_condition",
+                    "snow_accumulation_defaulted",
                 )
             }
             for route in result["routes"]

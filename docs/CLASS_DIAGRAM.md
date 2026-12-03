@@ -182,8 +182,12 @@ classDiagram
 The models below are Pydantic models from `app/domain/models.py`. Scoring,
 validation, geometry and comparison algorithms are functions in domain modules;
 they are not fictitious service classes in the diagram. All model fields are
-shown with their types; they are also the keyword parameters accepted by the
-generated Pydantic constructors. `RouteRequest` accepts `start` as an input alias
+shown with their types. Stored fields are keyword parameters accepted by the
+generated Pydantic constructors. The three `snow_accumulation_cm`,
+`snow_accumulation_defaulted`, and `snow_condition` properties on Route, Segment
+and WeatherResponse are derived, read-only output fields, not constructor inputs.
+`SnowCondition` means `Literal["No snow", "Snow reported"]`.
+`RouteRequest` accepts `start` as an input alias
 for `origin`. Optional means nullable; a nullable field without a default is still
 required when constructing a model. Consult the Python model or OpenAPI schema
 for defaults and validation constraints.
@@ -212,6 +216,9 @@ classDiagram
         +list~str~ sources
     }
     class Route {
+        +float snow_accumulation_cm
+        +bool snow_accumulation_defaulted
+        +SnowCondition snow_condition
         +Identifier id
         +str label
         +str summary
@@ -242,6 +249,9 @@ classDiagram
         +FloatMap condition_distance_m
     }
     class Segment {
+        +float snow_accumulation_cm
+        +bool snow_accumulation_defaulted
+        +SnowCondition snow_condition
         +Identifier id
         +Optional~str~ step_id
         +Optional~str~ street_name
@@ -303,6 +313,10 @@ classDiagram
         +str assessment
     }
     class WeatherResponse {
+        +float snow_accumulation_cm
+        +bool snow_accumulation_defaulted
+        +SnowCondition snow_condition
+        +IceRisk ice_risk
         +str mode
         +Optional~WeatherObservation~ observation
         +Optional~str~ warning

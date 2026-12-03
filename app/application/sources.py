@@ -2,6 +2,7 @@
 
 from typing import Literal
 
+from app.domain.analysis import ice_risk
 from app.domain.errors import UpstreamError
 from app.domain.models import WeatherResponse
 from app.domain.weather import nearest_observation
@@ -31,7 +32,10 @@ class LiveRouteSource:
         try:
             return await self.weather.observations(), None
         except (UpstreamError, ValueError, KeyError, TypeError, AttributeError):
-            return [], "MSC GeoMet observations are unavailable; weather values remain null."
+            return (
+                [],
+                "MSC GeoMet observations are unavailable; measurements remain null and the snow display defaults to zero.",
+            )
 
     async def fetch_routes(self, request):
         raw, weather_result, removal_warning = await gather_or_cancel(
@@ -53,6 +57,7 @@ class LiveRouteSource:
                 "Planif-Neige describes snow loading, not lane plowing or verified driving conditions.",
                 "Street matching uses approximate geometry within 30 m; ambiguous matches are unknown.",
                 "Ice risk and exposure scores are experimental estimates, not measured road ice or safety ratings.",
+                "Missing snow depth displays as 0 cm / No snow with snow_accumulation_defaulted=true; this is not a measured zero or an ice-free-road claim.",
             ]
         )
         return RouteBatch(raw, observations, warnings)
@@ -62,11 +67,12 @@ class LiveRouteSource:
         return WeatherResponse(
             mode="live",
             observation=observation,
+            ice_risk=ice_risk(observation),
             warning=warning
             or (
                 "Daily station data; current conditions and snowfall since 6 am are unavailable from this adapter."
                 if observation
-                else "No recent usable daily snow observation within 40 km."
+                else "No recent usable daily weather observation within 40 km. Snow displays as 0 cm / No snow by default; ice risk is unknown."
             ),
         )
 

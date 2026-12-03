@@ -60,6 +60,19 @@ This is not measured ice. It omits pavement temperature, salting, shading, drain
 
 ## Exposure score
 
+The frontend snow display uses `snow_accumulation_cm` (station snow depth when
+available, otherwise 0), `snow_condition` ("No snow" or "Snow reported") and
+`snow_accumulation_defaulted` (whether the zero is a display default). These
+derived fields exist on weather responses, routes and segments. Original station
+measurements, freshness and scoring coverage are retained independently.
+
+Station selection retains the latest nonfuture record with at least one usable
+snow, temperature or precipitation value, within 40 km. Missing snow depth no
+longer discards useful temperatures. The ice heuristic uses the original weather
+values; if freezing is possible but moisture fields are missing and no positive
+ice-risk condition is met, it returns Unknown. A no-snow display does not imply
+no ice and is never substituted into exposure scoring.
+
 The experimental 0–100 score is:
 
 `min(100, station_snow_depth_cm * 4 * loading_factor + ice_weight)`

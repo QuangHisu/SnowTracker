@@ -24,6 +24,8 @@ All routes return JSON. Use `http://127.0.0.1:8000/docs` to see the full validat
 | Time and distance | `duration_seconds`, `distance_m`, `duration_minutes`, `distance_km` | Google values in live mode |
 | Via street / directions | `summary`, `steps[].instruction`, `streets[].name` | Street names can be null when geometry cannot be matched |
 | Snow field | `mean_station_snow_depth_cm` | Label "Nearby station snow depth" |
+| Snow display | `snow_accumulation_cm`, `snow_condition` | Nearby snow depth; missing depth displays as 0 cm / "No snow" |
+| Defaulted snow display | `snow_accumulation_defaulted` | True when 0 is a display default rather than a reported measurement |
 | New snowfall | `mean_recent_snowfall_cm` | Daily station snowfall |
 | Exact snow on road | `snow_on_road_cm` | Null; unavailable |
 | Ice risk | `ice_risk`, `ice_risk_method` | Experimental estimate |
@@ -55,6 +57,34 @@ Google's route-leg step API supplies navigation instructions rather than a dedic
 ## No-data and failure contract
 
 Null means unavailable, not zero; `unknown` means no sufficiently reliable status. `data_coverage` is the fraction of route sample distance for which the combined exposure rule can be computed. It is not measurement accuracy. `generated_at` is response assembly time, not upstream freshness.
+
+For the frontend's snow display, `routes[]`, `routes[].segments[]`, `home_weather`
+and the standalone weather response now include three derived, read-only fields:
+
+```json
+{
+  "snow_accumulation_cm": 0.0,
+  "snow_condition": "No snow",
+  "snow_accumulation_defaulted": true,
+  "ice_risk": "Unknown"
+}
+```
+
+The display uses nearby station **snow depth on the ground**, not new snowfall or
+measured snow on pavement. A reported positive depth returns that depth and
+`"Snow reported"`; a reported zero returns `"No snow"` with the default flag false.
+An empty response, unusable station, missing snow depth or weather outage returns
+0 / `"No snow"` with the default flag true. Raw station measurements remain null
+when absent, and a route's mean still averages only known positive-length portions.
+Inspect per-segment fields for partial coverage.
+
+Ice risk is estimated from available weather independently of this display
+default. Both home and route responses expose `ice_risk`. Temperature-only
+observations are retained; a freezing/thawing temperature range can indicate high
+estimated risk even when the snow display defaults to zero. Missing moisture
+evidence in freezing conditions remains unknown. The display default never feeds
+the exposure score or establishes an ice-free road. Planif-Neige loading codes
+do not supply an icy/not-icy measurement.
 
 Google route retrieval is essential; failure returns an HTTP error. Weather/removal failures are partial successes when Google supplied routes, and appear in `warnings`. No live values are replaced with fixtures. The live `/health` response means the app is running, not that its external credentials have been validated.
 

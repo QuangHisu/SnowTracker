@@ -4,6 +4,7 @@ from datetime import timedelta
 from typing import Literal
 
 from app.application.ports import RouteBatch, SegmentConditions
+from app.domain.analysis import ice_risk
 from app.domain.clock import now
 from app.domain.models import Coordinate, Place, StreetSide, WeatherObservation, WeatherResponse
 
@@ -135,9 +136,11 @@ class DemoRouteSource:
         )
 
     def home_weather(self, coordinate, observations):
+        observation = weather(coordinate)
         return WeatherResponse(
             mode="demo",
-            observation=weather(coordinate),
+            observation=observation,
+            ice_risk=ice_risk(observation),
             current_temperature_c=-4,
             current_condition="Light snow",
             snowfall_since_6am_cm=3,
