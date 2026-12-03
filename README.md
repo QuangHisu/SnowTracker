@@ -156,6 +156,17 @@ Keep Google credentials on the server. For a real iPhone on the same Wi-Fi, laun
 
 ## Integrated data logic
 
+The frontend can use `snow_accumulation_cm` and `snow_condition` on each route,
+segment and weather response. Missing snow depth displays as **0 cm / No snow**,
+with `snow_accumulation_defaulted=true`. Reported measurements stay in the existing
+station fields; defaulted zero is not used for risk scoring. Accumulation here
+means nearby station snow depth on the ground; daily snowfall remains separate.
+
+Planif-Neige supplies loading progress, not road ice measurements. Weather
+temperature/precipitation supplies the experimental `ice_risk`, including on the
+home weather response. Observations without snow depth can still support an ice
+estimate; insufficient weather evidence returns `Unknown`.
+
 The data logic from `SnowHeightTracker-DataLogic 2.zip` is integrated under
 `app/domain/data_logic/`. Its standalone models and imports are namespaced to coexist
 with the server models. `app/domain/ice_scoring.py` invokes its parser, condition

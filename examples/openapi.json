@@ -6,22 +6,6 @@
     "version": "1.0.0"
   },
   "paths": {
-    "/health": {
-      "get": {
-        "summary": "Health",
-        "operationId": "health_health_get",
-        "responses": {
-          "200": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {}
-              }
-            }
-          }
-        }
-      }
-    },
     "/api/v1/config": {
       "get": {
         "summary": "Config",
@@ -289,6 +273,22 @@
                 "schema": {
                   "$ref": "#/components/schemas/HTTPValidationError"
                 }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "summary": "Health",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
               }
             }
           }
@@ -619,6 +619,26 @@
             },
             "type": "object",
             "title": "Condition Distance M"
+          },
+          "snow_accumulation_cm": {
+            "type": "number",
+            "title": "Snow Accumulation Cm",
+            "description": "Mean nearby snow depth for display; missing measurements default to zero.",
+            "readOnly": true
+          },
+          "snow_accumulation_defaulted": {
+            "type": "boolean",
+            "title": "Snow Accumulation Defaulted",
+            "readOnly": true
+          },
+          "snow_condition": {
+            "type": "string",
+            "enum": [
+              "No snow",
+              "Snow reported"
+            ],
+            "title": "Snow Condition",
+            "readOnly": true
           }
         },
         "type": "object",
@@ -636,7 +656,10 @@
           "ice_risk",
           "removal_summary",
           "data_coverage",
-          "condition"
+          "condition",
+          "snow_accumulation_cm",
+          "snow_accumulation_defaulted",
+          "snow_condition"
         ],
         "title": "Route"
       },
@@ -1042,6 +1065,26 @@
             "type": "string",
             "title": "Color",
             "default": "#808080"
+          },
+          "snow_accumulation_cm": {
+            "type": "number",
+            "title": "Snow Accumulation Cm",
+            "description": "Nearby snow depth for display; missing measurements default to zero.",
+            "readOnly": true
+          },
+          "snow_accumulation_defaulted": {
+            "type": "boolean",
+            "title": "Snow Accumulation Defaulted",
+            "readOnly": true
+          },
+          "snow_condition": {
+            "type": "string",
+            "enum": [
+              "No snow",
+              "Snow reported"
+            ],
+            "title": "Snow Condition",
+            "readOnly": true
           }
         },
         "type": "object",
@@ -1049,7 +1092,10 @@
           "id",
           "coordinates",
           "distance_m",
-          "removal_status"
+          "removal_status",
+          "snow_accumulation_cm",
+          "snow_accumulation_defaulted",
+          "snow_condition"
         ],
         "title": "Segment"
       },
@@ -1403,12 +1449,46 @@
               }
             ],
             "title": "Snowfall Since 6Am Cm"
+          },
+          "ice_risk": {
+            "type": "string",
+            "enum": [
+              "Low",
+              "Moderate",
+              "High",
+              "Unknown"
+            ],
+            "title": "Ice Risk",
+            "default": "Unknown"
+          },
+          "snow_accumulation_cm": {
+            "type": "number",
+            "title": "Snow Accumulation Cm",
+            "description": "Nearby snow depth for display; missing measurements default to zero.",
+            "readOnly": true
+          },
+          "snow_accumulation_defaulted": {
+            "type": "boolean",
+            "title": "Snow Accumulation Defaulted",
+            "readOnly": true
+          },
+          "snow_condition": {
+            "type": "string",
+            "enum": [
+              "No snow",
+              "Snow reported"
+            ],
+            "title": "Snow Condition",
+            "readOnly": true
           }
         },
         "type": "object",
         "required": [
           "mode",
-          "observation"
+          "observation",
+          "snow_accumulation_cm",
+          "snow_accumulation_defaulted",
+          "snow_condition"
         ],
         "title": "WeatherResponse"
       }

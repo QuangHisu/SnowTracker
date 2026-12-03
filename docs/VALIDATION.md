@@ -1,5 +1,21 @@
 # Validation
 
+## Snow display and weather evidence update
+
+`python -m pytest -q`: **204 tests passed** after adding the requested no-snow
+display default. Tests cover absent weather, weather outages, missing snow depth,
+reported zero/positive snow, temperature-only observations, insufficient moisture
+evidence in freezing weather, and end-to-end route/home weather responses.
+The OpenAPI snapshot and demo response include the new read-only display fields
+and home-weather ice risk. Existing measurement fields retain their meanings.
+
+A local live request after this change returned HTTP 200 and three routes.
+GeoMet supplied a MCTAVISH daily observation dated December 1, 2026, with minimum
+temperature -2.1 C, maximum 2.0 C, and no reported snow depth. The response returned
+0 / "No snow" with the default flag true, and High experimental ice risk from the
+temperature crossing zero. This validates local behavior with real providers;
+it does not claim the Render deployment has been updated.
+
 ## Architecture refactor
 
 Verified locally on Python 3.12 with `requirements-dev.txt`:

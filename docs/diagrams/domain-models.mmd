@@ -21,6 +21,9 @@ classDiagram
         +list~str~ sources
     }
     class Route {
+        +float snow_accumulation_cm
+        +bool snow_accumulation_defaulted
+        +SnowCondition snow_condition
         +Identifier id
         +str label
         +str summary
@@ -51,6 +54,9 @@ classDiagram
         +FloatMap condition_distance_m
     }
     class Segment {
+        +float snow_accumulation_cm
+        +bool snow_accumulation_defaulted
+        +SnowCondition snow_condition
         +Identifier id
         +Optional~str~ step_id
         +Optional~str~ street_name
@@ -112,6 +118,10 @@ classDiagram
         +str assessment
     }
     class WeatherResponse {
+        +float snow_accumulation_cm
+        +bool snow_accumulation_defaulted
+        +SnowCondition snow_condition
+        +IceRisk ice_risk
         +str mode
         +Optional~WeatherObservation~ observation
         +Optional~str~ warning

@@ -1,5 +1,6 @@
 """Station selection policy independent of the weather API implementation."""
 
+from .clock import now
 from .geometry import meters
 from .models import Coordinate, WeatherObservation
 
@@ -9,7 +10,18 @@ def nearest_observation(
 ) -> WeatherObservation | None:
     stations = {}
     for observation in observations:
-        if observation.snow_depth_cm is None:
+        # Temperature/precipitation can support ice estimates without snow depth.
+        if observation.observed_at > now() or all(
+            getattr(observation, field) is None
+            for field in (
+                "snow_depth_cm",
+                "snowfall_cm",
+                "min_temp_c",
+                "max_temp_c",
+                "mean_temp_c",
+                "rain_mm",
+            )
+        ):
             continue
         key = (
             observation.station,
